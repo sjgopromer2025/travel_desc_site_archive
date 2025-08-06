@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ysj.travel.user.UserMapper">
+
+	<resultMap id="userMap" type="userDto">
+	    <id property="idx" column="idx"/>
+	    <result property="userId" column="user_id"/>
+	    <result property="userPw" column="user_pw"/>
+	    <result property="createdAt" column="created_at"/>
+	</resultMap>
+
+    <select id="findByUserId" resultMap="userMap" parameterType="string">
+        SELECT 
+        	*
+        FROM user 
+        WHERE user_id = #{userId}
+    </select>
+
+    <insert id="createUser" parameterType="userDto" useGeneratedKeys="true" keyProperty="idx">
+        INSERT INTO user(user_id, user_pw)
+        VALUES(#{userId}, #{userPw})
+    </insert>
+       
+    
+</mapper>

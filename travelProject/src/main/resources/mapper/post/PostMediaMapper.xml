@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- PostMediaMapper 네임스페이스: com.ysj.travel.post.PostMediaMapper 인터페이스와 매핑 -->
+<mapper namespace="com.ysj.travel.post.mapper.PostMediaMapper">
+
+    <!-- resultMap: 데이터베이스 결과와 PostMediaDto 객체 필드 매핑 -->
+    <resultMap id="postMediaMap" type="postMediaDto">
+        <id property="idx" column="idx"/>
+        <result property="postIdx" column="post_idx"/>
+        <result property="mediaPath" column="media_path"/>
+        <result property="mediaType" column="media_type"/>
+    </resultMap>
+
+    <!-- 새 게시글 미디어 추가 -->
+    <insert id="createPostMedia" parameterType="postMediaDto">
+        INSERT INTO post_media(post_idx, media_path, media_type)
+        VALUES(#{postIdx}, #{mediaPath}, #{mediaType})
+    </insert>
+
+    <!-- 게시글 ID로 미디어 조회 -->
+    <select id="findMediaByPostIdx" resultMap="postMediaMap" parameterType="int">
+        SELECT idx, post_idx, media_path, media_type FROM post_media WHERE post_idx = #{postIdx}
+    </select>
+
+</mapper>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- PostMapper 네임스페이스: com.ysj.travel.post.PostMapper 인터페이스와 매핑 -->
+<mapper namespace="com.ysj.travel.post.mapper.PostMapper">
+
+    <!-- resultMap: 데이터베이스 결과와 PostDto 객체 필드 매핑 -->
+    <resultMap id="postMap" type="postdto">
+        <id property="idx" column="idx"/>
+        <result property="userIdx" column="user_idx"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="country" column="country"/>
+        <result property="travelDate" column="travel_date"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+		<!--추가 프로퍼티 이미지, 사용자 아이디-->
+        <result property="thumbnail" column="thumbnail"/>
+        <result property="userId" column="user_id"/>
+    </resultMap>
+
+    <!-- 모든 게시글 조회 -->
+    <select id="findAll" resultMap="postMap">
+        SELECT 
+          p.*,
+	      IFNULL(
+			(SELECT media_path
+	        FROM post_media
+	        WHERE post_idx = p.idx AND media_type = 'image'
+	        ORDER BY idx ASC
+	        LIMIT 1),
+	        'defaultImage.png') AS thumbnail,
+	      u.user_id 
+        FROM post p JOIN user u ON p.user_idx = u.idx
+        ORDER BY p.idx
+    </select>
+
+    <!-- ID로 특정 게시글 조회 -->
+    <select id="findPostByIdx" resultMap="postMap" parameterType="int">
+        SELECT p.*, u.user_id 
+        FROM post p JOIN user u ON p.user_idx = u.idx
+        WHERE p.idx = #{idx}
+    </select>
+    
+    <!-- keyWord로 특정 게시글 조회 -->
+    <select id="findPostByKeyWord" resultMap="postMap" parameterType="String">
+        SELECT 
+          p.*,
+	      IFNULL(
+			(SELECT media_path
+	        FROM post_media
+	        WHERE post_idx = p.idx AND media_type = 'image'
+	        ORDER BY idx ASC
+	        LIMIT 1),
+	        'defaultImage.png') AS thumbnail,
+	      u.user_id 
+        FROM post p JOIN user u ON p.user_idx = u.idx
+        WHERE p.title LIKE CONCAT('%', #{keyWord}, '%')
+   		   OR p.content LIKE CONCAT('%', #{keyWord}, '%')
+        ORDER BY p.idx
+    </select>
+    
+
+    <!-- 새 게시글 추가 -->
+    <insert id="createPost" parameterType="postDto" useGeneratedKeys="true" keyProperty="idx">
+        INSERT INTO post(user_idx, title, content, country, travel_date)
+        VALUES(#{userIdx}, #{title}, #{content}, #{country}, #{travelDate})
+    </insert>
+
+</mapper>

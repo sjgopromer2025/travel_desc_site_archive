@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- CommentMapper 네임스페이스: com.ysj.travel.comment.CommentMapper 인터페이스와 매핑 -->
+<mapper namespace="com.ysj.travel.comment.CommentMapper">
+
+    <!-- resultMap: 데이터베이스 결과와 CommentDto 객체 필드 매핑 -->
+    <resultMap id="commentMap" type="commentDto">
+        <id property="idx" column="idx"/>
+        <result property="postIdx" column="post_idx"/>
+        <result property="userName" column="user_name"/>
+        <result property="content" column="content"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <!-- 새 댓글 추가 -->
+    <insert id="createComment" parameterType="commentDto" useGeneratedKeys="true" keyProperty="idx">
+        INSERT INTO comment(post_idx, user_name, content)
+        VALUES(#{postIdx}, #{userName}, #{content})
+    </insert>
+
+    <!-- 게시글 ID로 댓글 조회 -->
+    <select id="findAllByPostIdx" resultMap="commentMap" parameterType="int">
+        SELECT 
+        	idx, 
+        	post_idx, 
+        	user_name, 
+        	content, 
+        	DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_at 
+        FROM comment 
+        WHERE post_idx = #{postIdx}
+        ORDER BY created_at DESC
+    </select>
+    
+    
+    <!-- 댓글 ID로 댓글 조회 -->
+    <select id="findByIdx" resultMap="commentMap" parameterType="int">
+        SELECT 
+        	idx, 
+        	post_idx, 
+        	user_name, 
+        	content, 
+        	DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_at 
+        FROM comment 
+        WHERE idx = #{idx}
+    </select>
+
+</mapper>
